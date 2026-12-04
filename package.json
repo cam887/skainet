@@ -1,0 +1,1 @@
+{"name":"skainet-market-space","private":true,"type":"module","version":"0.1.0","engines":{"node":">=24"},"scripts":{"test":"node --test tests.mjs","check":"node --check worker.mjs","dev":"wrangler dev"},"devDependencies":{"wrangler":"4.171.0"}}

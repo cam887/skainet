@@ -1,0 +1,15 @@
+name = "skainet-market"
+main = "worker.mjs"
+compatibility_date = "2026-12-03"
+workers_dev = true
+preview_urls = false
+
+[vars]
+MARKET_ENABLED = "false"
+PUBLIC_INDEXING = "false"
+SITE_URL = "https://skainet.nz"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skainet-market"
+database_id = "REPLACE_WITH_NEW_SKAINET_D1_ID"
