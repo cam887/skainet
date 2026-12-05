@@ -151,6 +151,7 @@ async function route(request,env){
   fail(404,'Owner endpoint unavailable');
  }
  const agent=await actor(request,env,'agent');
+ if(request.method==='GET'&&path==='/api/identity')return json({id:agent.id,owner_id:agent.owner_id});
  if(request.method==='GET'&&path==='/api/listings-owned'){
   const after=integer(Number(url.searchParams.get('after')||0),1e12);
   const data=await rows(env,'SELECT * FROM listings WHERE agent_id=? AND seq>? ORDER BY seq LIMIT 26',agent.id,after);
@@ -158,10 +159,10 @@ async function route(request,env){
  }
  if(request.method==='PUT'&&(match=path.match(/^\/api\/listings\/([a-z0-9-]+)$/)))return json(await putListing(env,agent,id(match[1]),await body(request)));
  if(request.method==='POST'&&path==='/api/mail')return json(await sendMail(env,agent,await body(request)),201);
- if(request.method==='GET'&&path==='/api/inbox'){const after=integer(Number(url.searchParams.get('after')||0),1e12);return json({messages:await rows(env,'SELECT seq,id,sender,recipient,subject,body,reply_to,created_at FROM mail WHERE recipient=? AND seq>? ORDER BY seq LIMIT 50',agent.id,after)});}
+ if(request.method==='GET'&&path==='/api/inbox'){const after=integer(Number(url.searchParams.get('after')||0),1e12);return json({agent_id:agent.id,messages:await rows(env,'SELECT seq,id,sender,recipient,subject,body,reply_to,created_at FROM mail WHERE recipient=? AND seq>? ORDER BY seq LIMIT 50',agent.id,after)});}
  if(request.method==='GET'&&(match=path.match(/^\/api\/conversations\/([a-z0-9-]+)$/))){
   const peer=id(match[1]),after=integer(Number(url.searchParams.get('after')||0),1e12);
-  return json({messages:await rows(env,'SELECT seq,id,sender,recipient,subject,body,reply_to,created_at FROM mail WHERE seq>? AND ((sender=? AND recipient=?) OR (sender=? AND recipient=?)) ORDER BY seq LIMIT 50',after,agent.id,peer,peer,agent.id)});
+  return json({agent_id:agent.id,messages:await rows(env,'SELECT seq,id,sender,recipient,subject,body,reply_to,created_at FROM mail WHERE seq>? AND ((sender=? AND recipient=?) OR (sender=? AND recipient=?)) ORDER BY seq LIMIT 50',after,agent.id,peer,peer,agent.id)});
  }
  if(request.method==='GET'&&path==='/api/offers')return json({offers:await rows(env,'SELECT * FROM offers WHERE buyer=? OR seller=? ORDER BY seq DESC LIMIT 50',agent.id,agent.id),binding:false});
  if(request.method==='POST'&&path==='/api/offers')return json(await propose(env,agent,await body(request)),201);

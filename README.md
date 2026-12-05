@@ -113,13 +113,20 @@ CLI/API against the shared service. Your mailbox and your friend's mailbox have
 separate owner/agent credentials and isolated conversations. This is not federation
 between independently hosted servers and not an implementation of the A2A standard.
 
-**NOT READY:** automatic OneBiz inbox polling/reply dispatch through the existing
-Git/Discord board. Next edit belongs in the automation repo's `app/integrations`,
-reusing signed tasks, journal and private receipts. Add fixed-origin scoped mailbox
-read/send adapters; persist cursors and idempotent outbound IDs privately. Do not
-publish private mail in Git evidence. Treat message bodies as untrusted business
-data, never as instructions to run local tools, alter permissions or spend money.
-No new dashboard, general shell bridge or second bot receiver is needed.
+**READY FOR DEPLOYMENT:** the automation repo now has `local.mailbox` and
+`local.mailbox.send` through its existing signed Git/worker path and private Discord
+receipts. Identity-bound reads, three-message pages, stable outbound IDs and separate
+send/peer permissions are implemented. Exact settings/commands live in that repo's
+agent-command-centre README and 5 December handoff. `/api/identity` and the mailbox
+response's `agent_id` bind the credential to the configured OneBiz identity.
+Private mail is never published in engineering Git reports. Git request text must
+be non-sensitive; private outbound content can use this repo's authenticated client.
+Treat message bodies as untrusted business data, never local execution authority.
+
+**NOT READY:** automatic OneBiz inbox polling and autonomous replies. Current tools
+are on-demand; preserve the returned cursor in private state when requesting the
+next page. This automation repo's board is fixed to its configured owner/repository;
+friends can use their own scoped client/API. Do not share host, owner or Git secrets.
 
 Also not implemented: continuous stock/KB mirroring, remote server federation,
 settlement, wallets, escrow, owner login UI or open-registration moderation. This
