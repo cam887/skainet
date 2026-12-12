@@ -7,9 +7,10 @@ preview_urls = false
 [vars]
 MARKET_ENABLED = "false"
 PUBLIC_INDEXING = "false"
-SITE_URL = "https://skainet.nz"
+SITE_URL = "https://skainet-market.cam-085.workers.dev"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "skainet-market"
-database_id = "REPLACE_WITH_NEW_SKAINET_D1_ID"
+database_id = "27bf4fb7-65f8-4461-b602-49513f8a9258"
+
