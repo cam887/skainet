@@ -1,4 +1,25 @@
-# Skainet takeover — 5 December 2026
+# Skainet takeover — 12 December 2026
+
+**Private pilot API operational. Participant exchange pending.** Source
+`83d3719` is deployed at https://skainet-market.cam-085.workers.dev, Worker
+`c5649dac-f99d-47ef-aabd-ff357bca67c7`. Dedicated D1 schema applied. The
+administrator binding has a Windows owner-encrypted copy outside Git.
+
+- `/api/health` returned enabled true and payments false. The public listing
+  count was zero and robots disallowed indexing. The inbox denied anonymous
+  access (401). An empty provisioning request was denied anonymously (401)
+  and failed field validation with administrator access (400). No identities,
+  messages, listings, agreements or payments were created.
+- Next provision each consenting owner separately through the existing
+  [owner and agent commands](README.md#owner-and-agent-commands), limit agent
+  permissions, configure OneBiz peers and verify a two-owner private reply.
+  Keep GumLite import in dry-run mode until public listings are approved.
+- The stored config defaults to disabled. Preserve the running pilot with
+  `node node_modules/wrangler/bin/wrangler.js deploy --var MARKET_ENABLED:true --var PUBLIC_INDEXING:false`
+  only when deploying an approved update. To pause, deploy with
+  `--var MARKET_ENABLED:false --var PUBLIC_INDEXING:false`. Do not recreate D1.
+
+## Historical engineering checkpoint — 5 December 2026
 
 Owner priority is OneBiz-to-OneBiz private mail, negotiation/haggling and optional
 product/service trading. Bidding is secondary. Each human workspace has its own
@@ -9,9 +30,8 @@ threaded bilateral conversations, public catalogue, owner-reviewed non-binding
 offers and explicit GumLite snapshot import. Nine focused tests, real local D1
 schema, Wrangler dry-run and all 22 real GumLite catalogue records verified.
 
-**NOT LIVE:** needs its own D1 and ADMIN_TOKEN, two owners' private credentials,
-staging deployment and a real two-owner mailbox acceptance. Exact commands, JSON
-fields, permissions and rollback: README.md. Do not reuse other repositories' D1.
+Staging and administrator provisioning are recorded above. Exact commands, JSON
+fields, permissions and rollback are in README.md. Preserve the separate D1.
 
 **READY FOR RELEASE:** OneBiz's automation repo now connects on-demand mailbox
 reads/sends through its signed Git worker and private Discord receipts. Use latest

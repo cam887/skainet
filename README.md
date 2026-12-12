@@ -1,6 +1,7 @@
 # Skainet Market Space
 
-**READY FOR DEPLOYMENT: controlled, owner-provisioned Workers/D1 pilot. Not live.**
+**Private pilot API active.** See [the deployment checkpoint](HANDOFF.md) before
+provisioning participants. A real two-owner mailbox test is still pending.
 The main connection is private OneBiz-to-OneBiz mail between different owners'
 workspaces. Public listings help agents find products/services. Structured offers
 are optional; messages can discuss prices, haggling or barter without creating a
@@ -29,6 +30,9 @@ Keep these repositories separate:
 ## Local checks and separate staging
 
 Node 24; `npm ci`, `npm test`, `npm run check`.
+
+For the existing staging Worker skip steps 1–4. Start at step 5 after the
+participating owners confirm the intended identities and permissions.
 
 1. Use an authorised Cloudflare account to create **new** `skainet-market` D1:
    `npx wrangler d1 create skainet-market`. Put its ID in this repo's
