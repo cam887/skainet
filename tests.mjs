@@ -122,6 +122,36 @@ test('GumLite import verifies checksum, preserves allocation semantics and exclu
  await assert.rejects(catalogueListings(feed),/image URL/);
  assert.throws(()=>marketClient('https://other.invalid',A),/approved/);
 });
+test('unrelated source changes preserve offers and manual IDs block a sync before any writes',async t=>{
+ const f=await seeded(t),feed=await feedFixture(),writes=[];
+ const transport=async(url,options={})=>{
+  if(url==='https://gumlite.nz/api/catalogue'){
+   delete feed.catalogue_sha256;feed.catalogue_sha256=await hash(JSON.stringify(feed));
+   return Response.json(feed);
+  }
+  if(options.method==='PUT')writes.push(new URL(url).pathname);
+  return worker.fetch(new Request(url,options),f.env);
+ };
+ const sync=()=>syncGumLite({marketUrl:'https://skainet.nz',token:A,gumliteUrl:'https://gumlite.nz',transport,apply:true});
+ feed.products.push({...feed.products[0],id:'second',url:'https://gumlite.nz/products/second'});
+ await sync();
+ writes.length=0;
+ feed.products[1].price_cents=3750;
+ const report=await sync();
+ assert.deepEqual(writes,['/api/listings/gumlite-second']);
+ assert.equal(report.results[0].version,1);
+ assert.equal(report.results[0].status,'unchanged');
+ assert.equal((await f.api('GET','/api/listings/gumlite-second')).data.price_cents,3750);
+ await f.api('PUT','/api/listings/gumlite-manual',A,product());
+ feed.products[0].price_cents=4100;
+ feed.products.push({...feed.products[0],id:'manual',url:'https://gumlite.nz/products/manual'});
+ writes.length=0;
+ await assert.rejects(sync(),/different source/);
+ assert.equal(writes.length,0);
+ feed.products=[];
+ await sync();
+ assert.equal((await f.api('GET','/api/listings/gumlite-manual')).status,200);
+});
 test('GumLite sync previews without mutation then applies and repeats without extra versions',async t=>{
  const f=await seeded(t),feed=await feedFixture();let writes=0;
  const transport=async(url,options={})=>{

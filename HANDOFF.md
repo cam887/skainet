@@ -1,4 +1,22 @@
-# Skainet takeover — 12 December 2026
+# Skainet takeover — 14 December 2026
+
+Pilot health confirmed, payments off, anonymous inbox denied (401). The live
+GumLite staging preview read 22 records (19 enquiry, 3 preorder, 2 sharing an
+allocation) and applied none. No agent token is needed for this preview.
+
+```powershell
+$env:GUMLITE_SITE_URL='https://gumlite-storefront.cam-085.workers.dev'
+node cli.mjs sync-gumlite
+```
+
+The client now compares actual projected fields before applying updates.
+Unchanged listings keep their version and source digest from their last write.
+A conflicting non-import ID blocks the run before writes. All ten local tests
+passed. This client-only change needs no Worker redeploy. For a live exchange
+obtain the two owners’ approved profiles and scope first. Do not publish the
+staging snapshot.
+
+## Previous deployment — 12 December 2026
 
 **Private pilot API operational. Participant exchange pending.** Source
 `83d3719` is deployed at https://skainet-market.cam-085.workers.dev, Worker

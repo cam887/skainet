@@ -68,19 +68,30 @@ export async function syncGumLite({marketUrl,token,gumliteUrl,apply=false,transp
   if(!Number.isSafeInteger(data.next_after)||data.next_after<=after)throw Error('Invalid listing cursor');after=data.next_after;
  }
  if(after!==null)throw Error('Own-listing limit exceeded');
- // One bounded run, stopping at the first error. Successful writes are retry-safe.
+ // A matching ID alone is not evidence this client owns an import. Validate
+ // every existing destination before writing even the first product.
+ const imported=row=>row.id.startsWith('gumlite-')&&row.source_url?.startsWith(source+'/products/')&&
+  /^[0-9a-f]{64}$/.test(row.source_sha256||'');
+ const fields=['category','title','description','price_cents','currency','availability','quantity','images','source_url','allocation_group'];
+ for(const item of listings){
+  const current=owned.get(item.id);
+  if(current&&!imported(current))throw Error('GumLite ID already used by a different source. Review before applying.');
+ }
+ // A catalogue digest changes for unrelated products too. Preserve listing
+ // versions (and offers tied to them) when the projected fields are unchanged.
  for(const item of listings){
   const current=owned.get(item.id);owned.delete(item.id);
   const {id,...content}=item;
-  if(current?.source_sha256===item.source_sha256&&current.visible){report.results.push({id,version:current.version,status:'unchanged'});continue;}
+  if(current?.visible&&fields.every(k=>JSON.stringify(current[k])===JSON.stringify(item[k]))){
+   report.results.push({id,version:current.version,status:'unchanged'});continue;
+  }
   const saved=await request('PUT','/api/listings/'+id,{...content,base_version:current?.version||0});
   report.results.push({id:saved.id,version:saved.version,status:'published'});
  }
  // Withdraw this source's removed products, preserving unrelated agent listings.
- const fields=['category','title','description','price_cents','currency','availability','quantity','images','source_url','source_sha256','observed_at','allocation_group'];
  for(const [id,current] of owned){
-  if(!id.startsWith('gumlite-')||!current.source_url?.startsWith(source+'/products/')||!current.visible)continue;
-  const content=Object.fromEntries(fields.map(k=>[k,current[k]]));
+  if(!imported(current)||!current.visible)continue;
+  const content=Object.fromEntries([...fields,'source_sha256','observed_at'].map(k=>[k,current[k]]));
   const saved=await request('PUT','/api/listings/'+id,{...content,visible:false,base_version:current.version});
   report.results.push({id:saved.id,version:saved.version,status:'withdrawn'});
  }
